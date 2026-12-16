@@ -1,3 +1,5 @@
+# python calc
+
 import math
 from fractions import Fraction
 
@@ -10,8 +12,25 @@ def get_number(prompt):
             print("Invalid number. Please enter a number.")
 
 
+def round_num(result):
+    if result % 1 == 0:
+        return result
+    print("Original result:", result)
+    answer = input("Would you like to round this result? (y/n): ").strip().lower()
+    if answer != "y":
+        return result
+    while True:
+        try:
+            places = int(input("How many decimal places?: "))
+            if places >= 0:
+                return round(result, places)
+            print("Enter zero or a positive number of decimal places.")
+        except ValueError:
+            print("Enter a whole number of decimal places.")
+
+
 def ask_again():
-    answer = input("Would you like to use this calculator again? (y/n): ").strip().lower()
+    answer = input("\nWould you like to use this calculator again? (y/n): ").strip().lower()
     return answer == "y"
 
 
@@ -47,14 +66,15 @@ while True:
         break
 
     if op in ("pi", "10"):
-        print(math.pi)
+        print(round_num(math.pi))
+        int
         if not ask_again():
             break
         continue
 
     if op in ("abs", "5", "absolute value"):
         number = get_number("What number would you like to find the absolute value of?: ")
-        print(abs(number))
+        print(round_num(abs(number)))
         if not ask_again():
             break
         continue
@@ -90,7 +110,8 @@ while True:
         if number < 0:
             print("Invalid, cannot find the square root of a negative number")
             continue
-        print(math.sqrt(number))
+        result = math.sqrt(number)
+        print(round_num(result))
         if not ask_again():
             break
         continue
@@ -98,7 +119,7 @@ while True:
     if op in ("11", "percentage", "percent"):
         percent = get_number("What percentage would you like to calculate?: ")
         number = get_number("What number should you find that percentage of?: ")
-        print(percent / 100 * number)
+        print(round_num(percent / 100 * number))
         if not ask_again():
             break
         continue
@@ -108,22 +129,23 @@ while True:
         fraction2 = get_fraction("Enter the second fraction: ")
         fraction_op = input("Choose an operation (+, -, *, /): ").strip()
 
-        if fraction_op == "+":
-            result = fraction1 + fraction2
-        elif fraction_op == "-":
-            result = fraction1 - fraction2
-        elif fraction_op == "*":
-            result = fraction1 * fraction2
-        elif fraction_op == "/":
-            if fraction2 == 0:
-                print("Invalid, cannot divide by zero")
-                continue
-            result = fraction1 / fraction2
-        else:
+        fraction_calculations = {
+            "+": lambda a, b: a + b,
+            "-": lambda a, b: a - b,
+            "*": lambda a, b: a * b,
+            "/": lambda a, b: a / b
+        }
+
+        if fraction_op not in fraction_calculations:
             print("Invalid fraction operation.")
             continue
+        if fraction_op == "/" and fraction2 == 0:
+            print("Invalid, cannot divide by zero")
+            continue
 
-        print(result)
+        result = fraction_calculations[fraction_op](fraction1, fraction2)
+
+        print(round_num(result))
         if not ask_again():
             break
         continue
@@ -138,25 +160,31 @@ while True:
     num1 = get_number("Enter number one: ")
     num2 = get_number("Enter number two: ")
 
-    if op in ("*", "2", "multiplication"):
-        result = num1 * num2
-        print(round(result, 3))
-    elif op in ("+", "1", "addition"):
-        result = num1 + num2
-        print(round(result, 3))
-    elif op in ("-", "3", "subtraction"):
-        result = num1 - num2
-        print(round(result, 3))
-    elif op in ("/", "4", "division"):
+    aliases = {
+        "1": "+", "addition": "+",
+        "2": "*", "multiplication": "*",
+        "3": "-", "subtraction": "-",
+        "4": "/", "division": "/",
+        "7": "**", "9": "**", "exponent": "**", "power": "**"
+    }
+    operation = aliases.get(op, op)
+    calculations = {
+        "+": lambda a, b: a + b,
+        "-": lambda a, b: a - b,
+        "*": lambda a, b: a * b,
+        "**": lambda a, b: a ** b
+    }
+
+    if operation == "/":
         if num2 == 0:
             print("Invalid, cannot divide by zero")
             continue
         result = num1 / num2
         remainder = num1 % num2
-        print(round(result, 3), "Remainder:", round(remainder, 3))
-    elif op in ("7", "9", "exponent", "power"):
-        result = num1 ** num2
-        print(result)
+        print(round_num(result), "Remainder:", round_num(remainder))
+    else:
+        result = calculations[operation](num1, num2)
+        print(round_num(result))
 
     if not ask_again():
         break
